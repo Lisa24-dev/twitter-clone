@@ -1,22 +1,27 @@
 import { Navbar, Container, Button, Row } from "react-bootstrap";
-import { useEffect } from "react";
+import { useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import useLocalStorage from "use-local-storage";
 import ProfileSideBar from "../components/ProfileSideBar";
 import ProfileMidBody from "../components/ProfileMidBody";
+import { getAuth } from "firebase/auth";
+import { AuthContext } from "../components/AuthProvider";
+import { auth } from "../firebase";
 
 export default function ProfilePage() {
-  const [authToken, setAuthToken] = useLocalStorage("authToken", "");
+  //const [authToken, setAuthToken] = useLocalStorage("authToken", "");
+  const auth = getAuth();
   const navigate = useNavigate();
+  const {currentUser} = useContext(AuthContext);
 
   useEffect(() => {
-    if (!authToken){
-        navigate("/login");
+    if (!currentUser){
+        navigate("/login"); // Redirect to login if user not logged in
     }
-  }, [authToken, navigate]);
+  }, [currentUser, navigate]);
 
   const handleLogout = () => {
-    setAuthToken("");
+    auth.signOut();
   };
 
   return (

@@ -1,32 +1,47 @@
 import {Button, Col, Form, FormControl, FormGroup, Image, Modal, ModalBody, Row} from 'react-bootstrap';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import useLocalStorage from 'use-local-storage';
 import { useNavigate } from 'react-router-dom';
+import { createUserWithEmailAndPassword, getAuth, signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
+import { AuthContext } from '../components/AuthProvider';
+import { GoogleAuthProvider } from "firebase/auth"; 
 
 export default function AuthPage (){
     const loginImage = "https://sig1.co/img-twitter-1"
-    const url = "https://e5193846-4fa9-4f3a-97f7-ebd15bb883d4-00-277j51nqpt26o.pike.replit.dev";
+    // const url = "https://e5193846-4fa9-4f3a-97f7-ebd15bb883d4-00-277j51nqpt26o.pike.replit.dev";
     const [modalShow, setModalShow] = useState(null);
     const handleShowSignUp = () => setModalShow('SignUp');
     const handleShowLogin = () => setModalShow('Login');
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [authToken, setAuthToken] = useLocalStorage("authToken", "");
-
+    // const [authToken, setAuthToken] = useLocalStorage("authToken", "");
     const navigate = useNavigate();
 
+    const auth = getAuth();
+    const { currentUser } = useContext(AuthContext);
+
+    useEffect(() => {
+        if(currentUser) navigate('/profile')
+    }, [currentUser, navigate])
+
+    /*
     useEffect(() => {
         if (authToken){
             navigate("/profile");
         }
     }, [authToken, navigate]);
+    */
 
     const handleSignUp = async (e) => {
         e.preventDefault();
         try {
+            const res = await createUserWithEmailAndPassword(auth, username, password)
+            console.log(res.user)
+            /*
             const res = await axios.post(`${url}/signup`, {username, password});
             console.log(res.data);
+            */
         } catch (error){
             console.error(error);
         }
@@ -35,15 +50,29 @@ export default function AuthPage (){
     const handleLogin = async (e) => {
         e.preventDefault();
         try {
+            await signInWithEmailAndPassword(auth, username, password)
+
+            /*
             const res = await axios.post(`${url}/login`, {username, password});
             if (res.data && res.data.auth === true && res.data.token){
                 setAuthToken(res.data.token);
                 console.log("Login was successful, token saved")
             }
+            */
         } catch (error){
             console.error(error);
         }
     };
+
+    const provider = new GoogleAuthProvider();
+    const handleGoogleLogin = async (e) => {
+        e.preventDefault();
+        try {
+            await signInWithPopup(auth, provider);
+        } catch (error){
+            console.error(error)
+        }
+    }
     
     const handleClose = () => setModalShow(null);
 
@@ -59,7 +88,7 @@ export default function AuthPage (){
                 <h1 className='mt-5' style={{fontSize: 31}}>Join Twitter Today!</h1>
 
                 <Col sm={5} className='d-grid gap-2'>
-                    <Button className='rounded-pill' variant='outline-dark'>
+                    <Button className='rounded-pill' variant='outline-dark' onClick={handleGoogleLogin}>
                         <i className='bi bi-google'></i>Sign Up With Google
                     </Button>
                     <Button className='rounded-pill' variant='outline-dark'>

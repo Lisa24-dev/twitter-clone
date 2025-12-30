@@ -12,9 +12,10 @@ export default function ProfileMidBody (){
 
     const url = "https://pbs.twimg.com/profile_banners/83072625/1602845571/1500x500";
     const pic = "https://pbs.twimg.com/profile_images/1587405892437221376/h167Jlb2_400x400.jpg";
+    
     const posts = useSelector((store) => store.posts.post);
     const loading = useSelector((store) => store.posts.post);
-    const dispatch = useDispatch();
+    // const dispatch = useDispatch();
 
     /* Fetch posts based on user ID
     const fetchPosts = (userId) => {
@@ -25,6 +26,7 @@ export default function ProfileMidBody (){
     };
     */
 
+    /*
     // Give back an array of posts
     useEffect(() => {
         const token = localStorage.getItem("authToken");
@@ -35,6 +37,7 @@ export default function ProfileMidBody (){
             dispatch(fetchPostsByUser(userId));
         }
     }, [dispatch]);
+    */
 
     const handleSubmit = () => {}
 
