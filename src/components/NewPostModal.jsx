@@ -1,13 +1,18 @@
-import { jwtDecode } from "jwt-decode";
-import { useState } from "react";
+// import { jwtDecode } from "jwt-decode";
+import { useState, useContext } from "react";
 import { Button, Form, FormControl, FormGroup, Modal, ModalBody, ModalFooter, ModalHeader } from "react-bootstrap";
 import { savePost } from "../features/posts/postsSlice";
+import { AuthContext } from "./AuthProvider";
+import { useDispatch } from "react-redux";
 
 export default function NewPostModal ({show, handleClose}){
     const [postContent, setPostContent] = useState('');
+    const dispatch = useDispatch();
+    const { currentUser } = useContext(AuthContext);
+    const userId = currentUser.uid;
 
     const handleSave = () => {
-        dispatchEvent(savePost(postContent));
+        dispatch(savePost({userId, postContent}));
         handleClose();
         setPostContent('');
         

@@ -1,10 +1,11 @@
 import { Button, Col, Image, Nav, Row, NavItem, Spinner } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
 import ProfilePostCard from "./ProfilePostCard";
-import { jwtDecode } from "jwt-decode";
-import { useEffect } from "react";
+// import { jwtDecode } from "jwt-decode";
+import { useEffect, useContext } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchPostsByUser } from "../features/posts/postsSlice";
+import { AuthContext } from "./AuthProvider";
 
 export default function ProfileMidBody (){
     // const [posts, setPosts] = useState([]);
@@ -12,10 +13,15 @@ export default function ProfileMidBody (){
 
     const url = "https://pbs.twimg.com/profile_banners/83072625/1602845571/1500x500";
     const pic = "https://pbs.twimg.com/profile_images/1587405892437221376/h167Jlb2_400x400.jpg";
-    
+
     const posts = useSelector((store) => store.posts.post);
     const loading = useSelector((store) => store.posts.post);
-    // const dispatch = useDispatch();
+    const dispatch = useDispatch();
+    const {currentUser} = useContext(AuthContext);
+
+    useEffect(() => {
+        dispatch(fetchPostsByUser(currentUser.uid));
+    }, [dispatch, currentUser]);
 
     /* Fetch posts based on user ID
     const fetchPosts = (userId) => {
@@ -84,8 +90,8 @@ export default function ProfileMidBody (){
                 </NavItem>
             </Nav>
             {loading && <Spinner className="mt-3 ms-3" variant="primary" animation="border" />}
-            {posts.length > 0 && posts.map((post) => (
-                <ProfilePostCard key={post.id} content={post.content}  postId={post.id}/>
+            {posts.map((post) => (
+                <ProfilePostCard key={post.id} post={post}/>
             ))}
         </Col>
     );

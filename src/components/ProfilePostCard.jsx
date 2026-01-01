@@ -1,19 +1,34 @@
-import { Button } from "react-bootstrap"
-import { useState, useEffect } from "react";
+import { Button, Col, Image, Row } from "react-bootstrap"
+import { useState, useEffect, useContext } from "react";
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
+import { likePost, removeLikeFromPost } from "../features/posts/postsSlice";
+import { useDispatch } from "react-redux";
+import { AuthContext } from "./AuthProvider";
 
 
-export default function ProfilePostCard ({content, postId}){
+export default function ProfilePostCard ({post}){
+    const { content, id: postId } = post;
     const [likes, setLikes] = useState([]);
+    const dispatch = useDispatch();
+    const { currentUser } = useContext(AuthContext);
+    const userId = currentUser.uid;
+
+    // user has liked the post if their id is in the likes array
+    const isLiked = likes.includes(userId);
+
+    /*
     // Decoding to get the userId
     const token = localStorage.getItem('authToken');
     const decode = jwtDecode(token);
     const userId = decode.id;
+    */
+
+    // const BASE_URL = "https://e5193846-4fa9-4f3a-97f7-ebd15bb883d4-00-277j51nqpt26o.pike.replit.dev"
 
     const pic = "https://pbs.twimg.com/profile_images/1587405892437221376/h167Jlb2_400x400.jpg"
-    const BASE_URL = "https://e5193846-4fa9-4f3a-97f7-ebd15bb883d4-00-277j51nqpt26o.pike.replit.dev"
 
+    /*
     useEffect(() => {
         fetch(`${BASE_URL}/likes/post/${postId}`)
         .then((response) => response.json())
@@ -22,28 +37,20 @@ export default function ProfilePostCard ({content, postId}){
     }, [postId]);
 
     const isLiked = likes.some((like) => like.user_id === userId);
+    */
+
     const handleLike = () => (isLiked ? removeFromLikes() : addToLikes());
 
+    // add userID to likes array
     const addToLikes = () => {
-        axios.post(`${BASE_URL}/likes`, {
-            user_id: userId,
-            post_id: postId,
-        })
-        .then((response) => {setLikes([...likes, {...response.data, likes_id: response.data.id}])
-        })
-        .catch((error) => console.error("Error: ", error))
+        setLikes([...likes, userId]);
+        dispatch(likePost({userId, postId}));
     };
 
+    // remove userID from likes array and update the backend
     const removeFromLikes = () => {
-        const like = likes.find((like) => like.user_id === userId);
-        if (like){
-            axios
-            .put(`${BASE_URL}/likes/${userId}/${postId}`) // Include userId and postId in the URL
-            .then(() => {
-                setLikes(likes.filter((likeItem) => likeItem.user_id !== userId));
-            })
-            .catch((error) => console.error("Error: ", error));
-        }
+        setLikes(likes.filter((id) => id !== userId));
+        dispatch(removeLikeFromPost({userId, postId}));
     };
 
     return (
@@ -61,7 +68,6 @@ export default function ProfilePostCard ({content, postId}){
                         {isLiked ? (<i className="bi bi-heart-fill text-danger"></i>) : (<i className="bi bi-heart"></i>)}
                         {likes.length}
                     </Button>
-                    <Button variant="light"><i className="bi bi-heart">{likes}</i></Button>
                     <Button variant="light"><i className="bi bi-graph-up"></i></Button>
                     <Button variant="light"><i className="bi bi-upload"></i></Button>
                 </div>
