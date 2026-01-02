@@ -1,15 +1,16 @@
 import { Button, Col, Image, Row } from "react-bootstrap"
 import { useState, useEffect, useContext } from "react";
-import axios from "axios";
-import { jwtDecode } from "jwt-decode";
+// import axios from "axios";
+// import { jwtDecode } from "jwt-decode";
 import { likePost, removeLikeFromPost } from "../features/posts/postsSlice";
 import { useDispatch } from "react-redux";
 import { AuthContext } from "./AuthProvider";
+import UpdatePostModal from "./UpdatePostModal";
 
 
 export default function ProfilePostCard ({post}){
-    const { content, id: postId } = post;
     const [likes, setLikes] = useState([]);
+    const { content, id: postId, imageUrl } = post;
     const dispatch = useDispatch();
     const { currentUser } = useContext(AuthContext);
     const userId = currentUser.uid;
@@ -39,6 +40,11 @@ export default function ProfilePostCard ({post}){
     const isLiked = likes.some((like) => like.user_id === userId);
     */
 
+    const [showUpdateModal, setShowUpdateModal] = useState(false);
+
+    const handleShowUpdateModal = () => setShowUpdateModal(true);
+    const handleCloseUpdateModal = () => setShowUpdateModal(false);
+
     const handleLike = () => (isLiked ? removeFromLikes() : addToLikes());
 
     // add userID to likes array
@@ -61,6 +67,7 @@ export default function ProfilePostCard ({post}){
                 <strong>John</strong>
                 <span>@john-doeminos · Dec 24</span>
                 <p>{content}</p>
+                <Image src={imageUrl} style={{width: 150}}/>
                 <div className="d-flex justify-content-between">
                     <Button variant="light"><i className="bi bi-chat"></i></Button>
                     <Button variant="light"><i className="bi bi-repeat"></i></Button>
@@ -68,8 +75,11 @@ export default function ProfilePostCard ({post}){
                         {isLiked ? (<i className="bi bi-heart-fill text-danger"></i>) : (<i className="bi bi-heart"></i>)}
                         {likes.length}
                     </Button>
-                    <Button variant="light"><i className="bi bi-graph-up"></i></Button>
+                    <Button variant="light"><i className="bi bi-    graph-up"></i></Button>
                     <Button variant="light"><i className="bi bi-upload"></i></Button>
+                    <Button variant="light"><i className="bi bi-pencil-square" onClick={handleCloseUpdateModal}></i></Button>
+                    <Button variant="light"><i className="bi bi-trash"></i></Button>
+                    <UpdatePostModal show={showUpdateModal} handleClose={handleCloseUpdateModal} postId={postId} originalPostContent={content}/>
                 </div>
             </Col>
         </Row>

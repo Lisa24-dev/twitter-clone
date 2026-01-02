@@ -7,14 +7,16 @@ import { useDispatch } from "react-redux";
 
 export default function NewPostModal ({show, handleClose}){
     const [postContent, setPostContent] = useState('');
+    const [file, setFile] = useState(null);
     const dispatch = useDispatch();
     const { currentUser } = useContext(AuthContext);
     const userId = currentUser.uid;
 
     const handleSave = () => {
-        dispatch(savePost({userId, postContent}));
+        dispatch(savePost({userId, postContent, file}));
         handleClose();
         setPostContent('');
+        setFile(null);
         
         /* Get stored JWT token
         const token = localStorage.getItem('authToken');
@@ -41,6 +43,10 @@ export default function NewPostModal ({show, handleClose}){
         */
     }
 
+    const handleFileChange = (e) => {
+        setFile(e.target.files[0]);
+    };
+
     return (
         <>
             <Modal show={show} onHide={handleClose}>
@@ -49,6 +55,8 @@ export default function NewPostModal ({show, handleClose}){
                     <Form>
                         <FormGroup controlId="postContent">
                             <FormControl placeholder="What is happening?" as={"textarea"} rows={3} value={postContent} onChange={(e) => setPostContent(e.target.value)} />
+                            <br />
+                            <FormControl type="file" onChange={handleFileChange} />
                         </FormGroup>
                     </Form>
                 </ModalBody>
